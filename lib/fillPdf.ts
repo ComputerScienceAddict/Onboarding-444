@@ -213,7 +213,8 @@ function hasNonEmptyValues(values: Record<string, PdfFieldValue>): boolean {
 }
 
 export async function buildOnboardingPacket(
-  entries: OnboardingPacketEntry[]
+  entries: OnboardingPacketEntry[],
+  options?: { appendPdfBytes?: Uint8Array[] }
 ): Promise<OnboardingPacketResult> {
   const mergedDoc = await PDFDocument.create();
   const formResults: FillPdfResult[] = [];
@@ -236,6 +237,14 @@ export async function buildOnboardingPacket(
     }
   }
 
+  for (const extraBytes of options?.appendPdfBytes ?? []) {
+    const extraDoc = await PDFDocument.load(extraBytes, { ignoreEncryption: true });
+    const copiedPages = await mergedDoc.copyPages(extraDoc, extraDoc.getPageIndices());
+    for (const page of copiedPages) {
+      mergedDoc.addPage(page);
+    }
+  }
+
   const pdfBytes = await mergedDoc.save();
   return {
     pdfBytes,
@@ -246,9 +255,10 @@ export async function buildOnboardingPacket(
 
 export async function downloadOnboardingPacket(
   entries: OnboardingPacketEntry[],
-  filename: string
+  filename: string,
+  options?: { appendPdfBytes?: Uint8Array[] }
 ): Promise<OnboardingPacketResult> {
-  const result = await buildOnboardingPacket(entries);
+  const result = await buildOnboardingPacket(entries, options);
   downloadPdfBytes(result.pdfBytes, filename);
   return result;
 }

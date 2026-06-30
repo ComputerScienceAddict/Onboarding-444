@@ -6,9 +6,9 @@ import {
   DropdownField,
   RadioField,
   SignatureField,
-  TextField,
   type FormField
 } from "react-acroform";
+import AcroTextField from "@/components/AcroTextField";
 import { AnnotationMode } from "pdfjs-dist";
 import type { PDFPageProxy } from "pdfjs-dist";
 
@@ -166,7 +166,7 @@ export default function AcroPdfPage({
 
               switch (field.type) {
                 case "text":
-                  return <TextField key={key} {...commonProps} />;
+                  return <AcroTextField key={key} {...commonProps} />;
                 case "checkbox":
                   return <CheckboxField key={key} {...commonProps} />;
                 case "radio":

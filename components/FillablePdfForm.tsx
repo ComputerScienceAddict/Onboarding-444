@@ -27,6 +27,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import type { MessageKey } from "@/lib/i18n";
 import type { PdfFormConfig } from "@/lib/pdfForms";
 import { ONBOARDING_PACKET_FILENAME } from "@/lib/pdfForms";
+import { buildDirectDepositPdfBytes, usesDirectDeposit, type DirectDepositValues } from "@/lib/directDeposit";
 import { applyRequiredFieldHighlight, clearMissingPdfFieldMarks, markMissingPdfFields, scrollToPdfField } from "@/lib/requiredFields";
 
 const FORM_TITLE_KEYS: Record<string, MessageKey> = {
@@ -399,10 +400,16 @@ export async function downloadPdfForms(
 }
 
 export async function downloadOnboardingPacket(
-  entries: Array<{ config: PdfFormConfig; values: Record<string, PdfFieldValue> }>
+  entries: Array<{ config: PdfFormConfig; values: Record<string, PdfFieldValue> }>,
+  directDeposit?: DirectDepositValues
 ) {
+  const appendPdfBytes =
+    directDeposit && usesDirectDeposit(directDeposit)
+      ? [await buildDirectDepositPdfBytes(directDeposit)]
+      : undefined;
   return downloadMergedPacket(
     entries.map((entry) => ({ templatePath: entry.config.templatePath, values: entry.values })),
-    ONBOARDING_PACKET_FILENAME
+    ONBOARDING_PACKET_FILENAME,
+    { appendPdfBytes }
   );
 }

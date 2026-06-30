@@ -71,7 +71,8 @@ export const ONBOARDING_FORM_CONFIGS = [
 
 export type OnboardingFormId = (typeof ONBOARDING_FORM_CONFIGS)[number]["id"];
 
-export const SUBMIT_STEP = ONBOARDING_FORM_CONFIGS.length;
+export const SUBMIT_STEP = ONBOARDING_FORM_CONFIGS.length + 1;
+export const DIRECT_DEPOSIT_STEP = ONBOARDING_FORM_CONFIGS.length;
 export const TOTAL_STEPS = SUBMIT_STEP + 1;
 
 export type ProfilePrefill = {

@@ -1,10 +1,28 @@
 :root {
   color-scheme: light only;
-  --background: #ffffff;
-  --ink: #111111;
-  --muted: #666666;
-  --line: #dddddd;
-  --brand: #111111;
+  --background: #f4f7fb;
+  --surface: #ffffff;
+  --ink: #0c1b33;
+  --muted: #5b6b82;
+  --line: #d8e0ec;
+  --brand: #0c2340;
+  --brand-mid: #1e4a7a;
+  --brand-soft: #e8f0fa;
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
+  --success: #047857;
+  --success-soft: #d1fae5;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --shadow-sm: 0 1px 3px rgba(12, 35, 64, 0.06);
+  --shadow-md: 0 8px 30px rgba(12, 35, 64, 0.08);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --font-sans: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial,
+    sans-serif;
 }
 
 * {
@@ -14,22 +32,24 @@
 html {
   scroll-behavior: smooth;
   color-scheme: light only;
-  background-color: #ffffff;
+  background-color: var(--background);
 }
 
 body {
   margin: 0;
-  background: #ffffff;
-  color: #111111;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: radial-gradient(ellipse 120% 80% at 50% -20%, #dce8f8 0%, transparent 55%), var(--background);
+  color: var(--ink);
+  font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
+  min-height: 100vh;
 }
 
 .onboardingBody {
   color-scheme: light only;
-  background-color: #ffffff;
-  color: #111111;
+  background: transparent;
+  color: var(--ink);
+  min-height: 100vh;
 }
 
 button,
@@ -43,9 +63,12 @@ button {
 }
 
 .siteLayout {
-  width: min(960px, calc(100% - 32px));
+  width: min(1040px, calc(100% - 32px));
   margin: 0 auto;
-  padding: 0 0 48px;
+  padding: 0 0 56px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .siteHeader {
@@ -53,62 +76,359 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 0 16px;
-  border-bottom: 1px solid #dddddd;
+  padding: 24px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.siteBrand {
+  display: grid;
+  gap: 4px;
 }
 
 .siteTitle {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--brand);
+}
+
+.siteTagline {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .siteHeaderActions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
 }
 
 .headerDivider {
-  color: #cccccc;
-  font-size: 0.85rem;
-  user-select: none;
+  display: none;
 }
 
 .textButton {
-  padding: 0;
+  padding: 6px 12px;
   border: none;
+  border-radius: 999px;
   background: none;
-  color: #666666;
-  font-size: 0.875rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: color 160ms ease, background 160ms ease;
 }
 
 .textButton:hover {
-  color: #111111;
+  color: var(--brand);
+  background: var(--brand-soft);
 }
 
 .textButtonActive {
-  color: #111111;
-  font-weight: 600;
+  color: var(--surface);
+  background: var(--brand);
+}
+
+.textButtonActive:hover {
+  color: var(--surface);
+  background: var(--brand-mid);
 }
 
 .siteMain {
-  padding-top: 20px;
+  padding-top: 24px;
+  flex: 1;
 }
 
-.stepLine {
-  margin: 0 0 20px;
-  color: #666666;
+.welcomePanel {
+  margin-bottom: 24px;
+  padding: 22px 24px;
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-mid) 100%);
+  border-radius: var(--radius-lg);
+  color: #ffffff;
+  box-shadow: var(--shadow-md);
+}
+
+.welcomeTitle {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.welcomeSubtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 62ch;
+}
+
+.requiredLegendChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.requiredLegendChip::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #fde047;
+  box-shadow: inset 0 0 0 1px #ca8a04;
+}
+
+.stepNav {
+  margin-bottom: 24px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.stepNavMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.stepNavCount {
   font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.stepNavPercent {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepProgressTrack {
+  height: 6px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  background: var(--brand-soft);
+  border-radius: 999px;
+}
+
+.stepProgressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand-mid), var(--accent));
+  border-radius: inherit;
+  transition: width 280ms ease;
+}
+
+.stepPillList {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepPillItem {
+  min-width: 0;
+}
+
+.stepPill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #f8fafc;
+  color: var(--muted);
+  text-align: center;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.stepPill:not(:disabled) {
+  cursor: pointer;
+}
+
+.stepPill:disabled:not(.stepPillCurrent) {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.stepPillComplete:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--brand);
+  transform: translateY(-1px);
+}
+
+.stepPillCurrent {
+  border-color: var(--brand-mid);
+  background: var(--brand-soft);
+  color: var(--brand);
+  box-shadow: inset 0 0 0 1px rgba(30, 74, 122, 0.12);
+}
+
+.stepPillComplete .stepPillIndex {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.stepPillIndex {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stepPillCurrent .stepPillIndex {
+  border-color: var(--brand-mid);
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.stepPillLabel {
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+.formPanel {
+  padding: 22px 24px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.submitPanel {
+  display: grid;
+  gap: 20px;
+}
+
+.packetSummary {
+  padding: 18px 20px;
+  background: var(--brand-soft);
+  border: 1px solid #c7daf3;
+  border-radius: var(--radius-md);
+}
+
+.packetSummaryTitle {
+  margin: 0 0 12px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.packetSummaryList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.packetSummaryList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.packetSummaryList li::before {
+  content: "✓";
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.submitAction {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.siteFooter {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.siteFooter p {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.siteFooter p + p {
+  margin-top: 4px;
+}
+
+.stickyActionBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin-top: 20px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 -4px 24px rgba(12, 35, 64, 0.08);
 }
 
 .formHeading {
-  margin: 0 0 16px;
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: 0;
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--brand);
+}
+
+.formSubheading {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .plainText {
@@ -120,10 +440,11 @@ button {
 
 .notice {
   margin-bottom: 20px;
-  padding: 12px 0;
-  border-top: 1px solid #dddddd;
-  border-bottom: 1px solid #dddddd;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
   font-size: 0.9375rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .notice p {
@@ -136,11 +457,15 @@ button {
 }
 
 .noticeOk {
-  color: #111111;
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: #a7f3d0;
 }
 
 .noticeError {
-  color: #111111;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: #fecaca;
 }
 
 .pageShell {
@@ -434,6 +759,8 @@ label {
 
 .formSection > .fieldGrid input,
 .formSection > .fieldGrid select,
+.directDepositForm .fieldGrid input,
+.directDepositForm .fieldGrid select,
 .signatureBlock input {
   width: 100%;
   min-height: 46px;
@@ -448,6 +775,8 @@ label {
 
 .formSection > .fieldGrid input:focus,
 .formSection > .fieldGrid select:focus,
+.directDepositForm .fieldGrid input:focus,
+.directDepositForm .fieldGrid select:focus,
 .signatureBlock input:focus {
   border-color: var(--brand);
   box-shadow: 0 0 0 4px rgba(23, 78, 166, 0.12);
@@ -482,6 +811,119 @@ label {
   width: 18px;
   min-height: 18px;
   margin-top: 1px;
+}
+
+.directDepositForm {
+  margin-top: 4px;
+}
+
+.directDepositQuestionCard {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: var(--brand-soft);
+  border: 1px solid #c7daf3;
+  border-radius: var(--radius-md);
+}
+
+.directDepositQuestionTitle {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.directDepositQuestionHelp {
+  margin: 0 0 16px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.directDepositChoice {
+  margin: 0 0 18px;
+  padding: 0;
+  border: none;
+}
+
+.directDepositChoiceLegend {
+  margin-bottom: 12px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.directDepositChoiceButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.choiceButtonLarge {
+  flex: 1 1 140px;
+  min-height: 52px;
+  font-size: 1rem;
+}
+
+.directDepositQuestionCard.directDepositFieldMissing {
+  border-color: #b42318;
+  box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.12);
+}
+
+.choiceButton {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #f8fafc;
+  color: var(--brand);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.choiceButton:hover {
+  border-color: var(--brand-mid);
+  background: var(--brand-soft);
+}
+
+.choiceButtonActive {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.choiceButtonActive:hover {
+  background: var(--brand-mid);
+  border-color: var(--brand-mid);
+  color: #ffffff;
+}
+
+.directDepositSkippedNote {
+  margin-top: 0;
+}
+
+.directDepositSubmitAction {
+  margin-top: 20px;
+}
+
+.directDepositFieldMissing.choiceButton,
+.directDepositChoice.directDepositFieldMissing .choiceButton {
+  border-color: #b42318 !important;
+  box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.12);
+}
+
+.directDepositForm .checkboxStack {
+  margin-top: 16px;
+}
+
+.directDepositFieldMissing input,
+.directDepositFieldMissing select {
+  border-color: #b42318 !important;
+  box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.12) !important;
+}
+
+.authorizationLabel {
+  font-weight: 600;
 }
 
 .documentCard {
@@ -583,49 +1025,52 @@ label {
 
 .actionRow {
   display: flex;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 12px;
-  padding-top: 8px;
-  border-top: 1px solid #dddddd;
-  margin-top: 8px;
 }
 
 .primaryButton,
 .secondaryButton,
 .ghostButton {
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 0;
-  font-weight: 500;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
   font-size: 0.9375rem;
+  transition: background 160ms ease, border-color 160ms ease, transform 120ms ease, box-shadow 160ms ease;
 }
 
 .primaryButton {
   color: #ffffff;
-  background: #111111;
-  border: 1px solid #111111;
+  background: linear-gradient(180deg, var(--brand-mid) 0%, var(--brand) 100%);
+  border: 1px solid var(--brand);
+  box-shadow: 0 2px 8px rgba(12, 35, 64, 0.18);
 }
 
 .primaryButton:hover:not(:disabled) {
-  background: #333333;
-  border-color: #333333;
+  background: linear-gradient(180deg, #255985 0%, #0f2d52 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(12, 35, 64, 0.22);
 }
 
 .primaryButton:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .secondaryButton,
 .ghostButton {
-  color: #111111;
-  background: #ffffff;
-  border: 1px solid #cccccc;
+  color: var(--brand);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .secondaryButton:hover,
 .ghostButton:hover {
-  border-color: #111111;
+  border-color: var(--brand-mid);
+  background: var(--brand-soft);
 }
 
 .smallButton {
@@ -688,10 +1133,10 @@ label {
 .pdfViewerShell {
   overflow: visible;
   max-height: none;
-  border: 1px solid #dddddd;
-  border-radius: 0;
-  background: #ffffff;
-  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+  padding: 12px;
   color-scheme: light only;
 }
 
@@ -1025,12 +1470,15 @@ label {
   min-height: 0 !important;
   min-width: 0 !important;
   margin: 0 !important;
-  padding: 0 2px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 2px !important;
+  padding-right: 2px !important;
   border-radius: 0 !important;
   border: 1px solid #64748b !important;
   box-shadow: none !important;
   outline: none !important;
-  line-height: 1.1 !important;
+  line-height: 1.2 !important;
   box-sizing: border-box !important;
   appearance: none;
   -webkit-appearance: none;
@@ -1088,7 +1536,7 @@ label {
 .scrollablePdfViewer .react-acroform-field[data-field-name^="Addtl Info"] textarea,
 .react-acroform-viewer .react-acroform-field[data-field-name^="Addtl Info"] textarea {
   overflow-y: hidden !important;
-  line-height: 1.1 !important;
+  line-height: 1.2 !important;
 }
 
 .scrollablePdfViewer .react-acroform-input--comb,
@@ -1177,7 +1625,10 @@ label {
   width: 100% !important;
   height: 100% !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
   font-weight: 400 !important;
   color: inherit !important;
   font-size: inherit !important;
@@ -1256,7 +1707,51 @@ label {
   }
 }
 
+@media (max-width: 900px) {
+  .stepPillList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .siteHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .siteHeaderActions {
+    align-self: stretch;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 640px) {
+  .siteLayout {
+    width: min(100% - 20px, 1040px);
+  }
+
+  .welcomePanel,
+  .formPanel,
+  .stepNav {
+    padding: 16px;
+  }
+
+  .stepPillList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stepPillLabel {
+    font-size: 0.62rem;
+  }
+
+  .stickyActionBar .actionRow {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .stickyActionBar .primaryButton,
+  .stickyActionBar .secondaryButton {
+    width: 100%;
+  }
+
   .pageShell {
     width: min(100% - 20px, 1180px);
     padding-top: 12px;

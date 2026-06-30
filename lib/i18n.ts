@@ -38,22 +38,58 @@ const en = {
   stepNameW4: "W-4",
   stepNameI9: "I-9",
   stepNameWh151: "WH-151PS",
+  stepNameDirectDeposit: "Direct deposit",
   stepNameSubmit: "Submit",
   step1: "Step 1",
   step2: "Step 2",
   step3: "Step 3",
   step4: "Step 4",
   step5: "Step 5",
+  step6: "Step 6",
   formEmployment: "JaniKing Employment Application",
   formW4: "Form W-4",
   formI9: "Form I-9",
   formWh151: "WH-151PS",
+  formDirectDeposit: "Direct deposit authorization",
+  fieldDirectDepositChoice: "Do you want direct deposit?",
+  fieldDirectDepositChoiceHelp: "Choose Yes to enter bank details, or No to skip direct deposit and submit your forms.",
+  directDepositYes: "Yes",
+  directDepositNo: "No",
+  directDepositSkippedHint:
+    "No problem — you can receive pay by check. Submit your forms when you're ready.",
+  directDepositHint:
+    "Enter the bank account where you want your paycheck deposited. All fields below are required.",
+  directDepositNotice:
+    "Use a checking or savings account in your name. Routing numbers are 9 digits. Re-enter the account number to confirm.",
+  fieldDirectDepositEmployeeName: "Employee full name",
+  fieldDirectDepositEmployeeNamePlaceholder: "Jane A. Employee",
+  fieldDirectDepositBankName: "Bank name",
+  fieldDirectDepositBankNamePlaceholder: "First National Bank",
+  fieldDirectDepositRouting: "Routing number (9 digits)",
+  fieldDirectDepositRoutingInvalid: "Routing number must be exactly 9 digits",
+  fieldDirectDepositAccount: "Account number",
+  fieldDirectDepositAccountPlaceholder: "Account number",
+  fieldDirectDepositConfirmAccount: "Confirm account number",
+  fieldDirectDepositConfirmAccountPlaceholder: "Re-enter account number",
+  fieldDirectDepositAccountMismatch: "Account numbers do not match",
+  fieldDirectDepositAccountType: "Account type",
+  fieldDirectDepositAccountTypePlaceholder: "Select account type",
+  fieldDirectDepositChecking: "Checking",
+  fieldDirectDepositSavings: "Savings",
+  fieldDirectDepositSignature: "Signature (type your full name)",
+  fieldDirectDepositSignaturePlaceholder: "Jane A. Employee",
+  fieldDirectDepositAuthorization: "Payroll authorization",
+  fieldDirectDepositAuthorizationText:
+    "I authorize Barak Group Corporation to deposit my net pay into the account listed above.",
   submitTitle: "Submit",
-  submitHint: "Download one combined PDF with all four forms after completing the yellow required fields.",
+  submitHint:
+    "Download one combined PDF with all forms and your direct deposit authorization after completing the yellow required fields.",
   submitting: "Submitting...",
   submitDownload: "Submit and download combined PDF",
   submitSuccess:
-    "Submitted. Confirmation ID: {id}. Combined PDF downloaded ({pageCount} pages; Employment: {employmentSaved} fields; W-4: {w4Saved}; I-9: {i9Saved}; WH-151PS: {whSaved}).",
+    "Submitted. Confirmation ID: {id}. Combined PDF downloaded ({pageCount} pages; Employment: {employmentSaved} fields; W-4: {w4Saved}; I-9: {i9Saved}; WH-151PS: {whSaved}{directDepositNote}).",
+  submitSuccessDirectDepositIncluded: "; direct deposit authorization included",
+  submitSuccessDirectDepositSkipped: "; direct deposit not requested",
   embeddedPdfHint:
     "Fill this form directly in the viewer below. Use the download button if you prefer Adobe Reader or another PDF app.",
   employmentFormHint:
@@ -75,7 +111,21 @@ const en = {
   scrollNote: "{count} pages total — scroll down to see and fill every page. No page buttons needed.",
   preparingFields: "Preparing form fields...",
   fieldsLoadFailed: "Could not load all form fields: {message}",
-  pageOf: "Page {current} of {total}"
+  pageOf: "Page {current} of {total}",
+  stepNavLabel: "Onboarding progress",
+  welcomeTitle: "Welcome to Barak Group Corporation",
+  welcomeSubtitle:
+    "Complete each step below. Yellow fields are required. Your progress saves automatically in this browser.",
+  appTagline: "New hire onboarding portal",
+  packetIncludes: "Your combined PDF will include:",
+  packetItemEmployment: "JaniKing employment application",
+  packetItemW4: "Form W-4 (federal withholding)",
+  packetItemI9: "Form I-9 (employment eligibility)",
+  packetItemWh151: "WH-151PS (Michigan withholding)",
+  packetItemDirectDeposit: "Direct deposit authorization",
+  footerNote: "Barak Group Corporation · New hire onboarding portal",
+  footerHelp: "Questions? Contact your hiring manager or HR.",
+  draftRestored: "Welcome back — your saved progress was restored."
 } as const;
 
 const es: Record<keyof typeof en, string> = {
@@ -115,22 +165,59 @@ const es: Record<keyof typeof en, string> = {
   stepNameW4: "W-4",
   stepNameI9: "I-9",
   stepNameWh151: "WH-151PS",
+  stepNameDirectDeposit: "Depósito directo",
   stepNameSubmit: "Enviar",
   step1: "Paso 1",
   step2: "Paso 2",
   step3: "Paso 3",
   step4: "Paso 4",
   step5: "Paso 5",
+  step6: "Paso 6",
   formEmployment: "Solicitud de Empleo JaniKing",
   formW4: "Formulario W-4",
   formI9: "Formulario I-9",
   formWh151: "WH-151PS",
+  formDirectDeposit: "Autorización de depósito directo",
+  fieldDirectDepositChoice: "¿Desea depósito directo?",
+  fieldDirectDepositChoiceHelp:
+    "Elija Sí para ingresar datos bancarios, o No para omitir el depósito directo y enviar sus formularios.",
+  directDepositYes: "Sí",
+  directDepositNo: "No",
+  directDepositSkippedHint:
+    "No hay problema — puede recibir su pago por cheque. Envíe sus formularios cuando esté listo.",
+  directDepositHint:
+    "Ingrese la cuenta bancaria donde desea recibir su pago. Todos los campos abajo son obligatorios.",
+  directDepositNotice:
+    "Use una cuenta corriente o de ahorros a su nombre. El número de ruta tiene 9 dígitos. Vuelva a ingresar el número de cuenta para confirmar.",
+  fieldDirectDepositEmployeeName: "Nombre completo del empleado",
+  fieldDirectDepositEmployeeNamePlaceholder: "Jane A. Employee",
+  fieldDirectDepositBankName: "Nombre del banco",
+  fieldDirectDepositBankNamePlaceholder: "First National Bank",
+  fieldDirectDepositRouting: "Número de ruta (9 dígitos)",
+  fieldDirectDepositRoutingInvalid: "El número de ruta debe tener exactamente 9 dígitos",
+  fieldDirectDepositAccount: "Número de cuenta",
+  fieldDirectDepositAccountPlaceholder: "Número de cuenta",
+  fieldDirectDepositConfirmAccount: "Confirmar número de cuenta",
+  fieldDirectDepositConfirmAccountPlaceholder: "Vuelva a ingresar el número de cuenta",
+  fieldDirectDepositAccountMismatch: "Los números de cuenta no coinciden",
+  fieldDirectDepositAccountType: "Tipo de cuenta",
+  fieldDirectDepositAccountTypePlaceholder: "Seleccione el tipo de cuenta",
+  fieldDirectDepositChecking: "Corriente",
+  fieldDirectDepositSavings: "Ahorros",
+  fieldDirectDepositSignature: "Firma (escriba su nombre completo)",
+  fieldDirectDepositSignaturePlaceholder: "Jane A. Employee",
+  fieldDirectDepositAuthorization: "Autorización de nómina",
+  fieldDirectDepositAuthorizationText:
+    "Autorizo a Barak Group Corporation a depositar mi pago neto en la cuenta indicada arriba.",
   submitTitle: "Enviar",
-  submitHint: "Descargue un PDF combinado con los cuatro formularios después de completar los campos obligatorios en amarillo.",
+  submitHint:
+    "Descargue un PDF combinado con todos los formularios y su autorización de depósito directo después de completar los campos obligatorios en amarillo.",
   submitting: "Enviando...",
   submitDownload: "Enviar y descargar PDF combinado",
   submitSuccess:
-    "Enviado. ID de confirmación: {id}. PDF combinado descargado ({pageCount} páginas; Solicitud: {employmentSaved} campos; W-4: {w4Saved}; I-9: {i9Saved}; WH-151PS: {whSaved}).",
+    "Enviado. ID de confirmación: {id}. PDF combinado descargado ({pageCount} páginas; Solicitud: {employmentSaved} campos; W-4: {w4Saved}; I-9: {i9Saved}; WH-151PS: {whSaved}{directDepositNote}).",
+  submitSuccessDirectDepositIncluded: "; autorización de depósito directo incluida",
+  submitSuccessDirectDepositSkipped: "; depósito directo no solicitado",
   embeddedPdfHint:
     "Complete este formulario directamente en el visor abajo. Use el botón de descarga si prefiere Adobe Reader u otra app de PDF.",
   employmentFormHint:
@@ -153,7 +240,21 @@ const es: Record<keyof typeof en, string> = {
     "{count} páginas en total — desplácese hacia abajo para ver y completar cada página. No necesita botones de página.",
   preparingFields: "Preparando campos del formulario...",
   fieldsLoadFailed: "No se pudieron cargar todos los campos: {message}",
-  pageOf: "Página {current} de {total}"
+  pageOf: "Página {current} de {total}",
+  stepNavLabel: "Progreso de incorporación",
+  welcomeTitle: "Bienvenido a Barak Group Corporation",
+  welcomeSubtitle:
+    "Complete cada paso abajo. Los campos en amarillo son obligatorios. Su progreso se guarda automáticamente en este navegador.",
+  appTagline: "Portal de incorporación de nuevos empleados",
+  packetIncludes: "Su PDF combinado incluirá:",
+  packetItemEmployment: "Solicitud de empleo JaniKing",
+  packetItemW4: "Formulario W-4 (retenciones federales)",
+  packetItemI9: "Formulario I-9 (elegibilidad de empleo)",
+  packetItemWh151: "WH-151PS (retenciones de Michigan)",
+  packetItemDirectDeposit: "Autorización de depósito directo",
+  footerNote: "Barak Group Corporation · Portal de incorporación",
+  footerHelp: "¿Preguntas? Contacte a su gerente de contratación o RR.HH.",
+  draftRestored: "Bienvenido de nuevo — se restauró su progreso guardado."
 };
 
 export const translations = { en, es } as const;
