@@ -2,6 +2,7 @@
 
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useMemo,
@@ -12,7 +13,6 @@ import {
 } from "react";
 import {
   FormStateProvider,
-  PDFPage,
   type FormFieldValue,
   useFormFields,
   useFormStateContext,
@@ -20,9 +20,27 @@ import {
 } from "react-acroform";
 import type { PDFPageProxy } from "pdfjs-dist";
 import "react-acroform/styles.css";
-import { fillAndDownloadPdf, type PdfFieldValue } from "@/lib/fillPdf";
-import { collectDomFieldValues, mergePdfFieldValues, valueFromFieldEvent } from "@/lib/pdfFieldValues";
+import AcroPdfPage from "@/components/AcroPdfPage";
+import { downloadOnboardingPacket as downloadMergedPacket, downloadPdfBytes, fillPdf, type PdfFieldValue } from "@/lib/fillPdf";
+import { collectDomFieldValues, countNonEmptyFieldValues, mergePdfFieldValues, valueFromFieldEvent } from "@/lib/pdfFieldValues";
+import { useLanguage } from "@/components/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n";
 import type { PdfFormConfig } from "@/lib/pdfForms";
+import { ONBOARDING_PACKET_FILENAME } from "@/lib/pdfForms";
+import { applyRequiredFieldHighlight, clearMissingPdfFieldMarks, markMissingPdfFields, scrollToPdfField } from "@/lib/requiredFields";
+
+const FORM_TITLE_KEYS: Record<string, MessageKey> = {
+  employment: "formEmployment",
+  w4: "formW4",
+  i9: "formI9",
+  wh151: "formWh151"
+};
+
+function delay(ms: number) {
+  return new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
 
 type FillablePdfFormProps = {
   config: PdfFormConfig;
@@ -31,10 +49,13 @@ type FillablePdfFormProps = {
   onChange: (values: Record<string, PdfFieldValue>) => void;
   showDownload?: boolean;
   onDownloadComplete?: (summary: { filledCount: number; verifiedCount: number }) => void;
+  active?: boolean;
 };
 
 export type FillablePdfFormHandle = {
   flushValues: () => Record<string, PdfFieldValue>;
+  focusMissingFields: (fieldKeys: string[]) => boolean;
+  clearMissingMarks: () => void;
 };
 
 function clamp(value: number, min: number, max: number) {
@@ -66,13 +87,12 @@ function FormValuesBridge({
   return null;
 }
 
+/** Keeps valuesStoreRef in sync with DOM edits without notifying the parent (avoids update loops). */
 function DomSyncBridge({
   fieldsRootRef,
-  onChange,
   valuesStoreRef
 }: {
   fieldsRootRef: RefObject<HTMLElement | null>;
-  onChange: (values: Record<string, PdfFieldValue>) => void;
   valuesStoreRef: MutableRefObject<Record<string, PdfFieldValue>>;
 }) {
   useEffect(() => {
@@ -90,19 +110,16 @@ function DomSyncBridge({
       }
 
       valuesStoreRef.current = mergePdfFieldValues(valuesStoreRef.current, domValues);
-      onChange(valuesStoreRef.current);
     };
 
     root.addEventListener("input", sync, true);
     root.addEventListener("change", sync, true);
-    root.addEventListener("blur", sync, true);
 
     return () => {
       root.removeEventListener("input", sync, true);
       root.removeEventListener("change", sync, true);
-      root.removeEventListener("blur", sync, true);
     };
-  }, [fieldsRootRef, onChange, valuesStoreRef]);
+  }, [fieldsRootRef, valuesStoreRef]);
 
   return null;
 }
@@ -111,13 +128,18 @@ function ScrollablePdfPages({
   src,
   workerSrc,
   pageCount,
-  fieldsRootRef
+  fieldsRootRef,
+  highlightFields,
+  active = true
 }: {
   src: string;
   workerSrc: string;
   pageCount: number;
   fieldsRootRef: RefObject<HTMLDivElement | null>;
+  highlightFields: readonly string[];
+  active?: boolean;
 }) {
+  const { t } = useLanguage();
   const [scale, setScale] = useState(1);
   const [pages, setPages] = useState<PDFPageProxy[]>([]);
 
@@ -147,6 +169,8 @@ function ScrollablePdfPages({
     if (!root || pages.length === 0) return;
 
     const tuneFields = () => {
+      applyRequiredFieldHighlight(root, highlightFields);
+
       root.querySelectorAll<HTMLTextAreaElement | HTMLInputElement>(
         ".react-acroform-field textarea, .react-acroform-field input:not([type='checkbox']):not([type='radio'])"
       ).forEach((el) => {
@@ -164,43 +188,52 @@ function ScrollablePdfPages({
     observer.observe(root, { childList: true, subtree: true });
 
     return () => observer.disconnect();
-  }, [fieldsRootRef, pages, fields]);
+  }, [fieldsRootRef, highlightFields, pages, fields]);
 
   useEffect(() => {
-    if (!fieldsRootRef.current || pages.length === 0) return;
+    const container = fieldsRootRef.current;
+    if (!container || pages.length === 0) return;
 
     const updateScale = () => {
-      const container = fieldsRootRef.current;
-      if (!container) return;
+      if (!active) return;
       const availableWidth = container.clientWidth - 24;
+      if (availableWidth <= 0) return;
       const pageWidth = pages[0].getViewport({ scale: 1 }).width;
       setScale(clamp(availableWidth / pageWidth, 0.5, 2.5));
     };
 
     updateScale();
+    const resizeObserver = new ResizeObserver(() => updateScale());
+    resizeObserver.observe(container);
     window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
-  }, [fieldsRootRef, pages]);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateScale);
+    };
+  }, [active, fieldsRootRef, pages]);
 
   if (loading) {
-    return <p className="pdfFormHint">Loading PDF...</p>;
+    return <p className="pdfFormHint">{t("loadingPdf")}</p>;
   }
 
   if (error) {
-    return <p className="pdfFormError">Failed to load PDF: {error.message}</p>;
+    return <p className="pdfFormError">{t("loadPdfFailed", { message: error.message })}</p>;
   }
 
   return (
     <div ref={fieldsRootRef} className="scrollablePdfViewer react-acroform-viewer">
       <p className="pdfFormHint pdfScrollNote">
-        {pageCount} pages total — scroll down to see and fill every page. No page buttons needed.
+        {t("scrollNote", { count: pageCount })}
       </p>
-      {fieldsLoading && <p className="pdfFormHint">Preparing form fields...</p>}
-      {fieldsError && <p className="pdfFormError">Could not load all form fields: {fieldsError.message}</p>}
+      {fieldsLoading && <p className="pdfFormHint">{t("preparingFields")}</p>}
+      {fieldsError && (
+        <p className="pdfFormError">{t("fieldsLoadFailed", { message: fieldsError.message })}</p>
+      )}
       {pages.map((page, index) => (
         <div key={`page-wrap-${index + 1}`} className="pdfPageWrap">
-          <p className="pdfPageLabel">Page {index + 1} of {pages.length}</p>
-          <PDFPage
+          <p className="pdfPageLabel">{t("pageOf", { current: index + 1, total: pages.length })}</p>
+          <AcroPdfPage
             page={page}
             pageNumber={index + 1}
             scale={scale}
@@ -214,14 +247,17 @@ function ScrollablePdfPages({
 }
 
 const FillablePdfForm = forwardRef<FillablePdfFormHandle, FillablePdfFormProps>(function FillablePdfForm(
-  { config, values, defaultValues, onChange, showDownload = true, onDownloadComplete },
+  { config, values, defaultValues, onChange, showDownload = true, onDownloadComplete, active = true },
   ref
 ) {
+  const { t } = useLanguage();
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
   const [downloadNote, setDownloadNote] = useState("");
+  const formTitle = FORM_TITLE_KEYS[config.id] ? t(FORM_TITLE_KEYS[config.id]) : config.title;
   const latestValuesRef = useRef<(() => Record<string, PdfFieldValue>) | null>(null);
   const valuesStoreRef = useRef<Record<string, PdfFieldValue>>({});
+  const onChangeRef = useRef(onChange);
   const fieldsRootRef = useRef<HTMLDivElement>(null);
   const mergedDefaults = useMemo(
     () => ({ ...defaultValues, ...values }),
@@ -229,10 +265,14 @@ const FillablePdfForm = forwardRef<FillablePdfFormHandle, FillablePdfFormProps>(
   );
 
   useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
     valuesStoreRef.current = mergePdfFieldValues(valuesStoreRef.current, values);
   }, [values]);
 
-  function readMergedValues(): Record<string, PdfFieldValue> {
+  const readMergedValues = useCallback((): Record<string, PdfFieldValue> => {
     const root = fieldsRootRef.current;
     const domValues = root ? collectDomFieldValues(root) : {};
     const merged = mergePdfFieldValues(
@@ -241,23 +281,39 @@ const FillablePdfForm = forwardRef<FillablePdfFormHandle, FillablePdfFormProps>(
     );
     valuesStoreRef.current = merged;
     return merged;
-  }
+  }, [values]);
 
-  function handleChange(_fieldName: string, _value: FormFieldValue, allValues: Record<string, FormFieldValue>) {
-    const merged = readMergedValues();
-    onChange(mergePdfFieldValues(allValues as Record<string, PdfFieldValue>, merged));
-  }
+  const handleChange = useCallback(
+    (_fieldName: string, _value: FormFieldValue, allValues: Record<string, FormFieldValue>) => {
+      const root = fieldsRootRef.current;
+      const domValues = root ? collectDomFieldValues(root) : {};
+      const merged = mergePdfFieldValues(allValues as Record<string, PdfFieldValue>, domValues);
+      valuesStoreRef.current = merged;
+      onChangeRef.current(merged);
+    },
+    []
+  );
 
   useImperativeHandle(
     ref,
     () => ({
       flushValues: () => {
         const merged = readMergedValues();
-        onChange(merged);
+        onChangeRef.current(merged);
         return merged;
+      },
+      focusMissingFields: (fieldKeys: string[]) => {
+        const root = fieldsRootRef.current;
+        if (!root || fieldKeys.length === 0) return false;
+        markMissingPdfFields(root, fieldKeys);
+        return scrollToPdfField(root, fieldKeys[0]);
+      },
+      clearMissingMarks: () => {
+        const root = fieldsRootRef.current;
+        if (root) clearMissingPdfFieldMarks(root);
       }
     }),
-    [onChange, values]
+    [readMergedValues]
   );
 
   async function handleDownload() {
@@ -266,16 +322,20 @@ const FillablePdfForm = forwardRef<FillablePdfFormHandle, FillablePdfFormProps>(
     setDownloadNote("");
     try {
       const latestValues = readMergedValues();
-      onChange(latestValues);
-      const result = await fillAndDownloadPdf(config.templatePath, latestValues, config.downloadFilename);
+      onChangeRef.current(latestValues);
+      const result = await fillPdf(config.templatePath, latestValues);
+      if (countNonEmptyFieldValues(latestValues) > 0 && result.filledCount === 0) {
+        throw new Error(t("downloadFailed"));
+      }
+      downloadPdfBytes(result.pdfBytes, config.downloadFilename);
       const note =
         result.filledCount > 0
-          ? `Saved ${result.filledCount} fields into the PDF (${result.verifiedCount} verified in the file).`
-          : `Downloaded ${config.title} — no entries yet, so the blank template was saved.`;
+          ? t("downloadSaved", { count: result.filledCount, verified: result.verifiedCount })
+          : t("downloadBlank", { title: formTitle });
       setDownloadNote(note);
       onDownloadComplete?.({ filledCount: result.filledCount, verifiedCount: result.verifiedCount });
     } catch (error) {
-      setDownloadError(error instanceof Error ? error.message : "Download failed.");
+      setDownloadError(error instanceof Error ? error.message : t("downloadFailed"));
     } finally {
       setDownloading(false);
     }
@@ -284,10 +344,10 @@ const FillablePdfForm = forwardRef<FillablePdfFormHandle, FillablePdfFormProps>(
   return (
     <div className="pdfFormSection">
       <div className="pdfFormToolbar">
-        <p className="pdfFormHint">Scroll down through all pages to fill out the form.</p>
+        <p className="pdfFormHint">{t("requiredLegend")} · {t("scrollHint")}</p>
         {showDownload && (
-          <button type="button" className="ghostButton" onClick={handleDownload} disabled={downloading}>
-            {downloading ? "Preparing PDF..." : `Download filled ${config.title}`}
+          <button type="button" className="secondaryButton" onClick={handleDownload} disabled={downloading}>
+            {downloading ? t("downloadPreparing") : t("downloadFilled", { title: formTitle })}
           </button>
         )}
       </div>
@@ -300,12 +360,14 @@ const FillablePdfForm = forwardRef<FillablePdfFormHandle, FillablePdfFormProps>(
             fieldsRootRef={fieldsRootRef}
             valuesStoreRef={valuesStoreRef}
           />
-          <DomSyncBridge fieldsRootRef={fieldsRootRef} onChange={onChange} valuesStoreRef={valuesStoreRef} />
+          <DomSyncBridge fieldsRootRef={fieldsRootRef} valuesStoreRef={valuesStoreRef} />
           <ScrollablePdfPages
             src={config.templatePath}
             workerSrc="/pdf.worker.min.mjs"
             pageCount={config.pageCount}
             fieldsRootRef={fieldsRootRef}
+            highlightFields={config.requiredRules.highlightFields}
+            active={active}
           />
         </FormStateProvider>
       </div>
@@ -316,5 +378,31 @@ const FillablePdfForm = forwardRef<FillablePdfFormHandle, FillablePdfFormProps>(
 export default FillablePdfForm;
 
 export async function downloadPdfForm(config: PdfFormConfig, values: Record<string, PdfFieldValue>) {
-  return fillAndDownloadPdf(config.templatePath, values, config.downloadFilename);
+  const result = await fillPdf(config.templatePath, values);
+  if (countNonEmptyFieldValues(values) > 0 && result.filledCount === 0) {
+    throw new Error(`Could not save field values into ${config.title}.`);
+  }
+  downloadPdfBytes(result.pdfBytes, config.downloadFilename);
+  return result;
+}
+
+export async function downloadPdfForms(
+  entries: Array<{ config: PdfFormConfig; values: Record<string, PdfFieldValue> }>
+) {
+  const results = [];
+  for (const entry of entries) {
+    const result = await downloadPdfForm(entry.config, entry.values);
+    results.push(result);
+    await delay(350);
+  }
+  return results;
+}
+
+export async function downloadOnboardingPacket(
+  entries: Array<{ config: PdfFormConfig; values: Record<string, PdfFieldValue> }>
+) {
+  return downloadMergedPacket(
+    entries.map((entry) => ({ templatePath: entry.config.templatePath, values: entry.values })),
+    ONBOARDING_PACKET_FILENAME
+  );
 }

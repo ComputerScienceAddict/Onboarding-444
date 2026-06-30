@@ -1,17 +1,10 @@
 :root {
-  --background: #eef2f7;
-  --card: #ffffff;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: #dbe4ef;
-  --brand: #174ea6;
-  --brand-dark: #0b3a82;
-  --brand-soft: #e8f0fe;
-  --success: #0f766e;
-  --success-soft: #dff8f4;
-  --danger: #b42318;
-  --danger-soft: #fee4e2;
-  --shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+  color-scheme: light only;
+  --background: #ffffff;
+  --ink: #111111;
+  --muted: #666666;
+  --line: #dddddd;
+  --brand: #111111;
 }
 
 * {
@@ -20,13 +13,23 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light only;
+  background-color: #ffffff;
 }
 
 body {
   margin: 0;
-  background: radial-gradient(circle at top left, #dbeafe 0, transparent 34rem), var(--background);
-  color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: #111111;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.onboardingBody {
+  color-scheme: light only;
+  background-color: #ffffff;
+  color: #111111;
 }
 
 button,
@@ -39,8 +42,109 @@ button {
   cursor: pointer;
 }
 
+.siteLayout {
+  width: min(960px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 0 0 48px;
+}
+
+.siteHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0 16px;
+  border-bottom: 1px solid #dddddd;
+}
+
+.siteTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.siteHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.headerDivider {
+  color: #cccccc;
+  font-size: 0.85rem;
+  user-select: none;
+}
+
+.textButton {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #666666;
+  font-size: 0.875rem;
+}
+
+.textButton:hover {
+  color: #111111;
+}
+
+.textButtonActive {
+  color: #111111;
+  font-weight: 600;
+}
+
+.siteMain {
+  padding-top: 20px;
+}
+
+.stepLine {
+  margin: 0 0 20px;
+  color: #666666;
+  font-size: 0.875rem;
+}
+
+.formHeading {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.plainText {
+  margin: 0 0 16px;
+  color: #444444;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.notice {
+  margin-bottom: 20px;
+  padding: 12px 0;
+  border-top: 1px solid #dddddd;
+  border-bottom: 1px solid #dddddd;
+  font-size: 0.9375rem;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.noticeSub {
+  margin: 10px 0 6px !important;
+  font-size: 0.875rem;
+}
+
+.noticeOk {
+  color: #111111;
+}
+
+.noticeError {
+  color: #111111;
+}
+
 .pageShell {
-  width: min(1180px, calc(100% - 32px));
+  width: min(960px, calc(100% - 32px));
   margin: 0 auto;
   padding: 32px 0 64px;
 }
@@ -51,10 +155,11 @@ button {
 .documentCard,
 .successBanner,
 .errorBanner {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(219, 228, 239, 0.92);
+  background: #ffffff;
+  border: 1px solid #dbe4ef;
   border-radius: 28px;
   box-shadow: var(--shadow);
+  color: #0f172a;
 }
 
 .heroCard {
@@ -63,6 +168,42 @@ button {
   gap: 28px;
   align-items: center;
   padding: 34px;
+}
+
+.languageBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.languageLabel {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.langButton {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f8fafc;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.langButton:hover {
+  border-color: var(--brand);
+}
+
+.langButtonActive {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-dark);
 }
 
 .eyebrow {
@@ -163,6 +304,26 @@ h3 {
   padding: 0;
 }
 
+.missingFieldsList {
+  margin: 8px 0 0 18px;
+  padding: 0;
+}
+
+.missingFieldLink {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #991b1b;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.missingFieldLink:hover {
+  color: #7f1d1d;
+}
+
 .workspaceGrid {
   display: grid;
   grid-template-columns: 330px minmax(0, 1fr);
@@ -240,14 +401,14 @@ h3 {
 
 .formSection,
 .documentCard {
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
 .formSection {
-  padding: 24px;
-  background: #f8fafc;
-  border: 1px solid var(--line);
-  border-radius: 24px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
 }
 
 .sectionHeader {
@@ -422,37 +583,49 @@ label {
 
 .actionRow {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 12px;
-  padding-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid #dddddd;
+  margin-top: 8px;
 }
 
 .primaryButton,
+.secondaryButton,
 .ghostButton {
-  min-height: 46px;
-  padding: 0 18px;
-  border-radius: 999px;
-  font-weight: 900;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 0;
+  font-weight: 500;
+  font-size: 0.9375rem;
 }
 
 .primaryButton {
   color: #ffffff;
-  background: var(--brand);
-  border: 1px solid var(--brand);
+  background: #111111;
+  border: 1px solid #111111;
 }
 
-.primaryButton:hover {
-  background: var(--brand-dark);
+.primaryButton:hover:not(:disabled) {
+  background: #333333;
+  border-color: #333333;
 }
 
+.primaryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondaryButton,
 .ghostButton {
-  color: var(--brand-dark);
+  color: #111111;
   background: #ffffff;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #cccccc;
 }
 
+.secondaryButton:hover,
 .ghostButton:hover {
-  background: var(--brand-soft);
+  border-color: #111111;
 }
 
 .smallButton {
@@ -485,15 +658,17 @@ label {
 
 .pdfFormToolbar {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eeeeee;
 }
 
 .pdfFormHint {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.92rem;
+  color: #666666;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -513,10 +688,232 @@ label {
 .pdfViewerShell {
   overflow: visible;
   max-height: none;
+  border: 1px solid #dddddd;
+  border-radius: 0;
+  background: #ffffff;
+  padding: 8px;
+  color-scheme: light only;
+}
+
+.embeddedPdfShell {
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: #e2e8f0;
+  min-height: 72vh;
+}
+
+.embeddedPdfFrame {
+  display: block;
+  width: 100%;
+  min-height: 72vh;
+  border: 0;
+  background: #fff;
+}
+
+.lightPdfViewer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 8px 0 16px;
+  background: #ffffff;
+  color-scheme: light only;
+}
+
+.lightPdfPage {
+  position: relative;
+  display: inline-block;
+  margin: 0 auto;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+}
+
+.lightPdfCanvas {
+  display: block;
+  background: #ffffff;
+}
+
+.lightPdfLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.employmentPreviewShell {
+  max-height: 520px;
+  overflow: auto;
+  background: #ffffff;
+}
+
+.employmentOverlayRoot {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.employmentOverlayPage {
+  position: relative;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+}
+
+.employmentOverlayLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.employmentOverlayInput {
+  position: absolute;
+  margin: 0;
+  padding: 0 4px;
+  border: 1px solid rgba(100, 116, 139, 0.75);
+  border-radius: 3px;
+  font-size: 11px;
+  line-height: 1.1;
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.employmentOverlayInputRequired {
+  background: rgba(254, 249, 195, 0.95);
+  border-color: #a16207;
+}
+
+.employmentOverlayInput:focus {
+  outline: 2px solid #1d4ed8;
+  border-color: #1d4ed8;
+  z-index: 2;
+}
+
+.employmentOverlayMark {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.employmentOverlayMark input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.employmentOverlayMark span {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(100, 116, 139, 0.75);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.employmentOverlayMark input:checked + span::after {
+  content: "X";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.employmentFormFields {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.employmentSection {
+  padding: 18px;
+  border: 1px solid #dbe4ef;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.employmentSection h3 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  color: #0f172a;
+}
+
+.employmentGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.employmentFieldWide {
+  grid-column: 1 / -1;
+}
+
+.employmentField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: #334155;
+}
+
+.employmentFieldRequired span {
+  font-weight: 700;
+  color: #854d0e;
+}
+
+.employmentInput {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fffbeb;
+  color: #0f172a;
+}
+
+.employmentField:not(.employmentFieldRequired) .employmentInput {
+  background: #ffffff;
+}
+
+.employmentInput:focus {
+  outline: 2px solid #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.employmentChoiceGroup {
+  margin: 14px 0 0;
   padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.employmentChoiceGroup legend {
+  padding: 0 6px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.employmentChoiceGroup label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 16px;
+  margin-top: 8px;
+  color: #0f172a;
+}
+
+.employmentEmergencyRow {
+  margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+  .employmentGrid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Never show page-click navigation — scroll only */
@@ -532,6 +929,8 @@ label {
   width: 100%;
   padding-bottom: 16px;
   overflow: visible;
+  color-scheme: light only;
+  background: #ffffff;
 }
 
 .scrollablePdfViewer .react-acroform-page {
@@ -571,8 +970,33 @@ label {
 /* Keep PDF overlay fields aligned with the form boxes */
 .scrollablePdfViewer .react-acroform-field,
 .react-acroform-viewer .react-acroform-field {
-  box-shadow: inset 0 0 0 1px #2563eb;
-  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px #94a3b8;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Yellow highlight = employee must complete (Section 1 I-9, WH-151 signature areas) */
+.scrollablePdfViewer .react-acroform-field.pdf-field-required,
+.react-acroform-viewer .react-acroform-field.pdf-field-required {
+  box-shadow: inset 0 0 0 2px #ca8a04 !important;
+  background-color: rgba(254, 240, 138, 0.45) !important;
+}
+
+.scrollablePdfViewer .react-acroform-field.pdf-field-required:focus-within,
+.react-acroform-viewer .react-acroform-field.pdf-field-required:focus-within {
+  box-shadow: inset 0 0 0 2px #a16207 !important;
+  background-color: rgba(253, 224, 71, 0.55) !important;
+}
+
+.pdfRequiredLegend {
+  margin: 0;
+  padding: 0;
+  width: auto;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #666666;
+  font-size: 0.8125rem;
+  font-weight: 400;
 }
 
 .scrollablePdfViewer .react-acroform-field:focus-within,
@@ -610,7 +1034,41 @@ label {
   box-sizing: border-box !important;
   appearance: none;
   -webkit-appearance: none;
-  background-color: rgba(255, 255, 255, 0.88) !important;
+  background-color: rgba(255, 255, 255, 0.98) !important;
+}
+
+.scrollablePdfViewer .react-acroform-field.pdf-field-required input:not(.react-acroform-input--comb):not(.react-acroform-checkbox):not(.react-acroform-radio),
+.scrollablePdfViewer .react-acroform-field.pdf-field-required textarea,
+.scrollablePdfViewer .react-acroform-field.pdf-field-required select,
+.react-acroform-viewer .react-acroform-field.pdf-field-required input:not(.react-acroform-input--comb):not(.react-acroform-checkbox):not(.react-acroform-radio),
+.react-acroform-viewer .react-acroform-field.pdf-field-required textarea,
+.react-acroform-viewer .react-acroform-field.pdf-field-required select {
+  background-color: rgba(254, 249, 195, 0.96) !important;
+  border-color: #ca8a04 !important;
+}
+
+.scrollablePdfViewer .react-acroform-field.pdf-field-required.react-acroform-field--checkbox label,
+.scrollablePdfViewer .react-acroform-field.pdf-field-required.react-acroform-field--radio label,
+.react-acroform-viewer .react-acroform-field.pdf-field-required.react-acroform-field--checkbox label,
+.react-acroform-viewer .react-acroform-field.pdf-field-required.react-acroform-field--radio label {
+  background: #fef9c3 !important;
+  border-color: #ca8a04 !important;
+}
+
+.scrollablePdfViewer .react-acroform-field.pdf-field-missing,
+.react-acroform-viewer .react-acroform-field.pdf-field-missing {
+  box-shadow: inset 0 0 0 3px #dc2626 !important;
+  animation: pdf-field-missing-pulse 1.2s ease-in-out 3;
+}
+
+@keyframes pdf-field-missing-pulse {
+  0%,
+  100% {
+    background-color: rgba(254, 240, 138, 0.55);
+  }
+  50% {
+    background-color: rgba(254, 202, 202, 0.85);
+  }
 }
 
 .scrollablePdfViewer .react-acroform-field textarea,
@@ -649,7 +1107,7 @@ label {
   outline: none !important;
   appearance: none;
   -webkit-appearance: none;
-  background-color: rgba(255, 255, 255, 0.88) !important;
+  background-color: rgba(255, 255, 255, 0.98) !important;
 }
 
 .react-acroform-viewer .react-acroform-field input:focus,

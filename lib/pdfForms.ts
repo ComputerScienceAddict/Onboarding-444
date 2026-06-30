@@ -1,12 +1,45 @@
 import type { PdfFieldValue } from "@/lib/fillPdf";
+import type { RequiredFieldRules } from "@/lib/requiredFields";
+import {
+  getMissingRequiredFields,
+  i9RequiredRules,
+  w4RequiredRules,
+  wh151RequiredRules
+} from "@/lib/requiredFields";
+import { employmentRequiredRules } from "@/lib/employmentFields";
+
+export type PdfFormKind = "fillable";
 
 export type PdfFormConfig = {
   id: string;
   title: string;
   templatePath: string;
   downloadFilename: string;
-  completionFields: string[];
   pageCount: number;
+  kind: PdfFormKind;
+  requiredRules: RequiredFieldRules;
+};
+
+export const ONBOARDING_PACKET_FILENAME = "new-hire-onboarding-packet.pdf";
+
+export const employmentFormConfig: PdfFormConfig = {
+  id: "employment",
+  title: "JaniKing Employment Application (Spanish)",
+  templatePath: "/documents/janiking-employment-application-spanish.pdf",
+  downloadFilename: "janiking-employment-application-filled.pdf",
+  pageCount: 1,
+  kind: "fillable",
+  requiredRules: employmentRequiredRules
+};
+
+export const w4FormConfig: PdfFormConfig = {
+  id: "w4",
+  title: "Form W-4",
+  templatePath: "/documents/w-4.pdf",
+  downloadFilename: "w-4-filled.pdf",
+  pageCount: 5,
+  kind: "fillable",
+  requiredRules: w4RequiredRules
 };
 
 export const i9FormConfig: PdfFormConfig = {
@@ -15,12 +48,8 @@ export const i9FormConfig: PdfFormConfig = {
   templatePath: "/documents/i-9.pdf",
   downloadFilename: "i-9-filled.pdf",
   pageCount: 4,
-  completionFields: [
-    "Last Name Family Name from Section 1",
-    "First Name Given Name",
-    "Signature of Employee",
-    "Today's Date mmddyyy"
-  ]
+  kind: "fillable",
+  requiredRules: i9RequiredRules
 };
 
 export const wh151FormConfig: PdfFormConfig = {
@@ -29,8 +58,21 @@ export const wh151FormConfig: PdfFormConfig = {
   templatePath: "/documents/wh-151ps-2024.pdf",
   downloadFilename: "wh-151ps-filled.pdf",
   pageCount: 2,
-  completionFields: ["Text440", "Text441"]
+  kind: "fillable",
+  requiredRules: wh151RequiredRules
 };
+
+export const ONBOARDING_FORM_CONFIGS = [
+  employmentFormConfig,
+  w4FormConfig,
+  i9FormConfig,
+  wh151FormConfig
+] as const;
+
+export type OnboardingFormId = (typeof ONBOARDING_FORM_CONFIGS)[number]["id"];
+
+export const SUBMIT_STEP = ONBOARDING_FORM_CONFIGS.length;
+export const TOTAL_STEPS = SUBMIT_STEP + 1;
 
 export type ProfilePrefill = {
   legalName: string;
@@ -81,10 +123,5 @@ export function isPdfFormComplete(
   config: PdfFormConfig,
   fieldValues: Record<string, PdfFieldValue>
 ): boolean {
-  return config.completionFields.every((fieldName) => {
-    const value = fieldValues[fieldName];
-    if (typeof value === "boolean") return value;
-    if (Array.isArray(value)) return value.length > 0;
-    return Boolean(value && String(value).trim());
-  });
+  return getMissingRequiredFields(config.requiredRules, fieldValues).length === 0;
 }

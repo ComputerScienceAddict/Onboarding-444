@@ -34,3 +34,7 @@ Thumbs.db
 # test artifacts
 test-*.pdf
 *.log
+tmp-verify/
+new-hire-onboarding-packet-SAMPLE.pdf
+employment-calibration-*.png
+janiking-employment-application-spanish-*.png

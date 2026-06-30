@@ -8,9 +8,13 @@ const requiredFiles = [
   "app/globals.css",
   "components/OnboardingApp.tsx",
   "components/FillablePdfForm.tsx",
+  "components/LanguageProvider.tsx",
   "lib/fillPdf.ts",
+  "lib/i18n.ts",
   "lib/pdfForms.ts",
   "public/documents/i-9.pdf",
+  "public/documents/w-4.pdf",
+  "public/documents/janiking-employment-application-spanish.pdf",
   "public/documents/wh-151ps-2024.pdf",
   "package.json"
 ];
@@ -22,15 +26,17 @@ if (missing.length) {
 }
 
 const onboarding = fs.readFileSync(path.join(root, "components/OnboardingApp.tsx"), "utf8");
+const i18n = fs.readFileSync(path.join(root, "lib/i18n.ts"), "utf8");
 const checks = [
-  ["submit and download button", onboarding.includes("Submit and download PDFs")],
-  ["step 1 section", onboarding.includes("Step 1") && onboarding.includes("Form I-9")],
-  ["step 2 title", onboarding.includes("WH-151PS")],
-  ["form i-9 section", onboarding.includes("Form I-9")],
-  ["next button", onboarding.includes("Next")],
+  ["language provider wired", onboarding.includes("useLanguage")],
+  ["english translations", i18n.includes('submitDownload: "Submit and download combined PDF"')],
+  ["spanish translations", i18n.includes('submitDownload: "Enviar y descargar PDF combinado"')],
+  ["combined packet download", onboarding.includes("downloadOnboardingPacket")],
+  ["four-form flow", onboarding.includes("formEmployment") && onboarding.includes("formW4")],
+  ["step keys", i18n.includes("step1") && i18n.includes("formI9") && i18n.includes("formW4")],
   ["local storage save", onboarding.includes("localStorage")],
   ["no required fields to advance", !onboarding.includes("Fill out the editable fields")],
-  ["free navigation copy", onboarding.includes("next step anytime")]
+  ["language toggle", onboarding.includes('setLocale("es")')]
 ];
 
 const failed = checks.filter(([, passed]) => !passed).map(([name]) => name);
@@ -39,4 +45,4 @@ if (failed.length) {
   process.exit(1);
 }
 
-console.log("Smoke test passed. Required files and onboarding/signature features are present.");
+console.log("Smoke test passed. Required files and bilingual onboarding UI are present.");

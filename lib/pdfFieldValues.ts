@@ -84,6 +84,17 @@ export function mergePdfFieldValues(
   return { ...stateValues, ...domValues };
 }
 
+export function pdfFieldValuesEqual(
+  a: Record<string, PdfFieldValue>,
+  b: Record<string, PdfFieldValue>
+): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const key of keys) {
+    if (a[key] !== b[key]) return false;
+  }
+  return true;
+}
+
 export function countNonEmptyFieldValues(fieldValues: Record<string, PdfFieldValue>): number {
   return Object.values(fieldValues).filter((value) => {
     if (typeof value === "boolean") return value;

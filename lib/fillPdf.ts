@@ -24,6 +24,73 @@ export async function loadPdfBytes(templatePath: string): Promise<ArrayBuffer> {
   return response.arrayBuffer();
 }
 
+import { mirrorI9FieldValues } from "@/lib/requiredFields";
+
+export async function fillPdfFromBytes(
+  templateBytes: ArrayBuffer,
+  fieldValues: Record<string, PdfFieldValue>
+): Promise<FillPdfResult> {
+  const normalized = normalizeFieldValues(mirrorI9FieldValues(fieldValues));
+
+  if (Object.keys(normalized).length === 0) {
+    return {
+      pdfBytes: new Uint8Array(templateBytes),
+      filledCount: 0,
+      missingFields: [],
+      verifiedCount: 0
+    };
+  }
+
+  const doc = await PDFDocument.load(templateBytes, { ignoreEncryption: true });
+  const form = doc.getForm();
+
+  const pdfFieldNames = new Set<string>();
+  for (const field of form.getFields()) {
+    try {
+      const name = field.getName();
+      if (name) pdfFieldNames.add(name);
+    } catch {
+      // Skip unreadable fields.
+    }
+  }
+
+  let filledCount = 0;
+  const missingFields: string[] = [];
+
+  for (const [fieldName, value] of Object.entries(normalized)) {
+    if (!pdfFieldNames.has(fieldName)) {
+      missingFields.push(fieldName);
+      continue;
+    }
+
+    try {
+      if (setFormFieldValue(form, fieldName, value)) {
+        filledCount += 1;
+      } else {
+        missingFields.push(fieldName);
+      }
+    } catch {
+      missingFields.push(fieldName);
+    }
+  }
+
+  try {
+    form.updateFieldAppearances();
+  } catch {
+    // Some government PDFs still save /V values without custom appearances.
+  }
+
+  const pdfBytes = await doc.save();
+  const verifiedCount = await verifyFilledPdf(pdfBytes, normalized);
+
+  return {
+    pdfBytes,
+    filledCount,
+    missingFields,
+    verifiedCount
+  };
+}
+
 export function normalizeFieldValues(fieldValues: Record<string, PdfFieldValue>): Record<string, PdfFieldValue> {
   const normalized: Record<string, PdfFieldValue> = {};
 
@@ -104,66 +171,8 @@ export async function verifyFilledPdf(
 }
 
 export async function fillPdf(templatePath: string, fieldValues: Record<string, PdfFieldValue>): Promise<FillPdfResult> {
-  const normalized = normalizeFieldValues(fieldValues);
   const templateBytes = await loadPdfBytes(templatePath);
-
-  if (Object.keys(normalized).length === 0) {
-    return {
-      pdfBytes: new Uint8Array(templateBytes),
-      filledCount: 0,
-      missingFields: [],
-      verifiedCount: 0
-    };
-  }
-
-  const doc = await PDFDocument.load(templateBytes, { ignoreEncryption: true });
-  const form = doc.getForm();
-
-  const pdfFieldNames = new Set<string>();
-  for (const field of form.getFields()) {
-    try {
-      const name = field.getName();
-      if (name) pdfFieldNames.add(name);
-    } catch {
-      // Skip unreadable fields.
-    }
-  }
-
-  let filledCount = 0;
-  const missingFields: string[] = [];
-
-  for (const [fieldName, value] of Object.entries(normalized)) {
-    if (!pdfFieldNames.has(fieldName)) {
-      missingFields.push(fieldName);
-      continue;
-    }
-
-    try {
-      if (setFormFieldValue(form, fieldName, value)) {
-        filledCount += 1;
-      } else {
-        missingFields.push(fieldName);
-      }
-    } catch {
-      missingFields.push(fieldName);
-    }
-  }
-
-  try {
-    form.updateFieldAppearances();
-  } catch {
-    // Some government PDFs still save /V values without custom appearances.
-  }
-
-  const pdfBytes = await doc.save();
-  const verifiedCount = await verifyFilledPdf(pdfBytes, normalized);
-
-  return {
-    pdfBytes,
-    filledCount,
-    missingFields,
-    verifiedCount
-  };
+  return fillPdfFromBytes(templateBytes, fieldValues);
 }
 
 export function downloadPdfBytes(pdfBytes: Uint8Array, filename: string) {
@@ -184,6 +193,62 @@ export async function fillAndDownloadPdf(
   filename: string
 ): Promise<FillPdfResult> {
   const result = await fillPdf(templatePath, fieldValues);
+  downloadPdfBytes(result.pdfBytes, filename);
+  return result;
+}
+
+export type OnboardingPacketEntry = {
+  templatePath: string;
+  values: Record<string, PdfFieldValue>;
+};
+
+export type OnboardingPacketResult = {
+  pdfBytes: Uint8Array;
+  formResults: FillPdfResult[];
+  pageCount: number;
+};
+
+function hasNonEmptyValues(values: Record<string, PdfFieldValue>): boolean {
+  return Object.keys(normalizeFieldValues(values)).length > 0;
+}
+
+export async function buildOnboardingPacket(
+  entries: OnboardingPacketEntry[]
+): Promise<OnboardingPacketResult> {
+  const mergedDoc = await PDFDocument.create();
+  const formResults: FillPdfResult[] = [];
+
+  for (const entry of entries) {
+    const result = await fillPdf(entry.templatePath, entry.values);
+    if (hasNonEmptyValues(entry.values) && result.filledCount === 0) {
+      throw new Error(`Could not save field values into ${entry.templatePath}.`);
+    }
+
+    formResults.push(result);
+    const filledDoc = await PDFDocument.load(result.pdfBytes, { ignoreEncryption: true });
+    const form = filledDoc.getForm();
+    if (form.getFields().length > 0) {
+      form.flatten();
+    }
+    const copiedPages = await mergedDoc.copyPages(filledDoc, filledDoc.getPageIndices());
+    for (const page of copiedPages) {
+      mergedDoc.addPage(page);
+    }
+  }
+
+  const pdfBytes = await mergedDoc.save();
+  return {
+    pdfBytes,
+    formResults,
+    pageCount: mergedDoc.getPageCount()
+  };
+}
+
+export async function downloadOnboardingPacket(
+  entries: OnboardingPacketEntry[],
+  filename: string
+): Promise<OnboardingPacketResult> {
+  const result = await buildOnboardingPacket(entries);
   downloadPdfBytes(result.pdfBytes, filename);
   return result;
 }

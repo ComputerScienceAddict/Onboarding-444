@@ -6,7 +6,10 @@
     "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
-    "smoke": "node scripts/smoke-test.mjs"
+    "smoke": "node scripts/smoke-test.mjs",
+    "verify:pdf": "node scripts/verify-pdf-fill.mjs",
+    "verify:packet": "node scripts/verify-onboarding-packet.mjs",
+    "verify:highlights": "node scripts/verify-highlight-fields.mjs"
   },
   "dependencies": {
     "next": "latest",
